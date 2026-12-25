@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AphEscoteiro.Api.Controllers;
 
 [ApiController]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)] // Dados pessoais: o iOS não deve gravar as respostas em disco.
 [ProducesError(StatusCodes.Status400BadRequest)]
 [ProducesError(StatusCodes.Status401Unauthorized)]
 [ProducesError(StatusCodes.Status500InternalServerError)]

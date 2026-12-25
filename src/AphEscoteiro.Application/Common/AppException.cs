@@ -9,7 +9,10 @@ public enum ErrorKind
     NotFound,
 
     /// <summary>Dados válidos, mas a situação atual do registro não permite a ação.</summary>
-    Conflict
+    Conflict,
+
+    /// <summary>Um serviço externo não respondeu.</summary>
+    Unavailable
 }
 
 /// <summary>Erro esperado de negócio. <see cref="Code"/> é estável; a mensagem é exibida ao usuário.</summary>

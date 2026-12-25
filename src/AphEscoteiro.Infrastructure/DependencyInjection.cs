@@ -1,5 +1,6 @@
 using AphEscoteiro.Application.Abstractions;
 using AphEscoteiro.Infrastructure.Email;
+using AphEscoteiro.Infrastructure.Paxtu;
 using AphEscoteiro.Infrastructure.Persistences;
 using AphEscoteiro.Infrastructure.Persistences.Repositories;
 using AphEscoteiro.Infrastructure.Security;
@@ -20,6 +21,9 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
+        services.AddScoped<IParticipantRepository, ParticipantRepository>();
+        services.AddScoped<IOccurrenceRepository, OccurrenceRepository>();
+        services.AddScoped<IAccessLogRepository, AccessLogRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 
@@ -27,6 +31,9 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IEmailSender, LogEmailSender>();
+
+        if (configuration["Paxtu:Mode"] == "Fake") services.AddSingleton<IPaxtuClient, FakePaxtuClient>();
+        else services.AddSingleton<IPaxtuClient, UnavailablePaxtuClient>();
         return services;
     }
 }

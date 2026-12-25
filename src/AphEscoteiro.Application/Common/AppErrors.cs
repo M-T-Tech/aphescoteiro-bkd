@@ -6,7 +6,8 @@ public static class AppErrors
     // Gerais
     public static AppException Validation(string message) => new(ErrorKind.Validation, "validation_error", message);
     public static AppException Unauthorized() => new(ErrorKind.Unauthorized, "unauthorized", "Sessão inválida ou expirada. Entre novamente.");
-    public static AppException ConcurrentChange() => Conflict("conflict", "Este registro acabou de ser alterado. Atualize a tela e tente novamente.");
+    public const string ConcurrentChangeCode = "conflict";
+    public static AppException ConcurrentChange() => Conflict(ConcurrentChangeCode, "Este registro acabou de ser alterado. Atualize a tela e tente novamente.");
 
     // Autenticação. A senha atual errada é 422, e não 401: o app trata 401 como sessão expirada e sairia da conta.
     public static AppException InvalidCredentials() => new(ErrorKind.Unauthorized, "invalid_credentials", "E-mail ou senha incorretos.");
@@ -23,5 +24,21 @@ public static class AppErrors
     public static AppException InvitationDeclined() => Conflict("invitation_declined", "Você já recusou o convite para esta atividade.");
     public static AppException InvitationAccepted() => Conflict("invitation_accepted", "Você já aceitou este convite.");
 
+    // Jovens e ficha médica. A resposta é a mesma para jovem inexistente e jovem de outra atividade,
+    // para não revelar quem está cadastrado.
+    public static AppException NotInTeam() => Forbidden("not_in_team", "Você só pode ver os participantes das atividades em que está aprovado na equipe de APH.");
+    public static AppException ParticipantNotAllowed() => Forbidden("participant_not_allowed", "Você só pode consultar jovens das atividades em que está aprovado na equipe de APH.");
+    public static AppException MedicalRecordClosed() => Forbidden("medical_record_closed", "A ficha médica só pode ser consultada até o fim da atividade.");
+    public static AppException MedicalRecordUnavailable() => new(ErrorKind.NotFound, "medical_record_unavailable", "Este jovem não tem ficha médica disponível no PAXTU.");
+    public static AppException PaxtuUnavailable() => new(ErrorKind.Unavailable, "paxtu_unavailable", "Não foi possível consultar o PAXTU agora. Tente novamente em alguns minutos.");
+
+    // Ocorrências
+    public static AppException OccurrenceNotFound() => new(ErrorKind.NotFound, "occurrence_not_found", "Ocorrência não encontrada.");
+    public static AppException CannotRegisterOccurrence() => Forbidden("not_in_team", "Você só pode registrar atendimentos nas atividades em que está aprovado na equipe de APH.");
+    public static AppException ParticipantNotEnrolled() => new(ErrorKind.Validation, "participant_not_enrolled", "Este jovem não está inscrito na atividade selecionada.");
+    public static AppException OutsideActivityPeriod() => new(ErrorKind.Validation, "outside_activity_period", "O horário do atendimento está fora do período da atividade.");
+    public static AppException OccurrenceAlreadyRegistered() => Conflict("occurrence_already_registered", "Este atendimento já foi registrado em uma tentativa anterior, com dados diferentes. Confira na lista de ocorrências.");
+
+    private static AppException Forbidden(string code, string message) => new(ErrorKind.Forbidden, code, message);
     private static AppException Conflict(string code, string message) => new(ErrorKind.Conflict, code, message);
 }

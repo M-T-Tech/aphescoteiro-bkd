@@ -29,6 +29,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
         builder.UseSetting("Jwt:Secret", "segredo-usado-somente-nos-testes-automatizados");
+        builder.UseSetting("Paxtu:Mode", "Fake");
         builder.UseSetting("RateLimit:AuthPerMinute", "10000");
         builder.ConfigureTestServices(services =>
         {

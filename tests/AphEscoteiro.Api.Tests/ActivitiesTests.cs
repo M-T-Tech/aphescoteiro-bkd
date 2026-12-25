@@ -23,7 +23,7 @@ public class ActivitiesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private async Task<Guid> SaveAsync(int startsInDays, params Func<Guid, ActivityMembership>[] memberships)
     {
         var start = DateTime.UtcNow.AddDays(startsInDays);
-        var activity = new Activity(Guid.NewGuid(), "Acampamento", "Descrição", "Atibaia/SP", start, start.AddDays(2), ["Carlos", "Fernanda"], 30);
+        var activity = new Activity(Guid.NewGuid(), "Acampamento", "Descrição", "Atibaia/SP", start, start.AddDays(2), ["Carlos", "Fernanda"]);
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Activities.Add(activity);

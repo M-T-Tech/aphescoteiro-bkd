@@ -23,6 +23,49 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.AccessLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("Granted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("OccurrenceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistrationNumber", "CreatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("access_logs", (string)null);
+                });
+
             modelBuilder.Entity("AphEscoteiro.Domain.Entities.Activity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -58,9 +101,6 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<int>("ParticipantsCount")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -69,6 +109,35 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
                     b.HasIndex("EndsAt");
 
                     b.ToTable("activities", (string)null);
+                });
+
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.ActivityEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ParticipantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.HasIndex("ActivityId", "ParticipantId")
+                        .IsUnique();
+
+                    b.ToTable("activity_enrollments", (string)null);
                 });
 
             modelBuilder.Entity("AphEscoteiro.Domain.Entities.ActivityMembership", b =>
@@ -111,6 +180,140 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
                         .IsUnique();
 
                     b.ToTable("activity_memberships", (string)null);
+                });
+
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.Occurrence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChiefComplaint")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FinalNotes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InitialDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Interventions")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ParticipantId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<string>>("Procedures")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("ReferralDestination")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReferralNotes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReferralType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("RegisteredById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("ParticipantId");
+
+                    b.HasIndex("RegisteredById", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("RegisteredById", "OccurredAt");
+
+                    b.ToTable("occurrences", (string)null);
+                });
+
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.Participant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AlertsSummary")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateOnly>("BirthDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Branch")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RegistrationNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ScoutGroup")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SearchName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique();
+
+                    b.ToTable("participants", (string)null);
                 });
 
             modelBuilder.Entity("AphEscoteiro.Domain.Entities.PasswordResetToken", b =>
@@ -245,6 +448,21 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.ActivityEnrollment", b =>
+                {
+                    b.HasOne("AphEscoteiro.Domain.Entities.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AphEscoteiro.Domain.Entities.Participant", null)
+                        .WithMany()
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AphEscoteiro.Domain.Entities.ActivityMembership", b =>
                 {
                     b.HasOne("AphEscoteiro.Domain.Entities.Activity", "Activity")
@@ -262,6 +480,78 @@ namespace AphEscoteiro.Infrastructure.Persistences.Migrations
                     b.Navigation("Activity");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AphEscoteiro.Domain.Entities.Occurrence", b =>
+                {
+                    b.HasOne("AphEscoteiro.Domain.Entities.Activity", "Activity")
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AphEscoteiro.Domain.Entities.Participant", "Participant")
+                        .WithMany()
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AphEscoteiro.Domain.Entities.User", "RegisteredBy")
+                        .WithMany()
+                        .HasForeignKey("RegisteredById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("AphEscoteiro.Domain.Entities.VitalSigns", "VitalSigns", b1 =>
+                        {
+                            b1.Property<Guid>("OccurrenceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int?>("BloodGlucose")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("DiastolicPressure")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("HeartRate")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("MeasuredAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<int?>("OxygenSaturation")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("RespiratoryRate")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("SystolicPressure")
+                                .HasColumnType("integer");
+
+                            b1.Property<double?>("Temperature")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("OccurrenceId", "Id");
+
+                            b1.ToTable("occurrence_vital_signs", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("OccurrenceId");
+                        });
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("Participant");
+
+                    b.Navigation("RegisteredBy");
+
+                    b.Navigation("VitalSigns");
                 });
 
             modelBuilder.Entity("AphEscoteiro.Domain.Entities.PasswordResetToken", b =>

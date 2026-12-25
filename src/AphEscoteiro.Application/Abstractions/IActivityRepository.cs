@@ -3,8 +3,8 @@ using AphEscoteiro.Domain.Entities;
 
 namespace AphEscoteiro.Application.Abstractions;
 
-/// <summary>Atividade com o tamanho da equipe aprovada e o vínculo do profissional que consulta.</summary>
-public record ActivityView(Activity Activity, int TeamCount, ActivityMembership? Membership);
+/// <summary>Atividade com o tamanho da equipe aprovada, o número de jovens inscritos e o vínculo do profissional que consulta.</summary>
+public record ActivityView(Activity Activity, int TeamCount, int ParticipantsCount, ActivityMembership? Membership);
 
 public interface IActivityRepository
 {

@@ -12,13 +12,10 @@ public class Activity : BaseEntity
     public DateTime EndsAt { get; private set; }
     public List<string> Coordinators { get; private set; } = [];
 
-    /// <summary>Informado no cadastro, enquanto não existe a inscrição de cada jovem no sistema.</summary>
-    public int ParticipantsCount { get; private set; }
-
     private Activity() { }
 
     public Activity(Guid id, string name, string description, string location, DateTime startsAt, DateTime endsAt,
-        IEnumerable<string> coordinators, int participantsCount)
+        IEnumerable<string> coordinators)
     {
         if (endsAt <= startsAt) throw new ArgumentException("O término deve ser depois do início.", nameof(endsAt));
         Id = id;
@@ -28,7 +25,6 @@ public class Activity : BaseEntity
         StartsAt = startsAt;
         EndsAt = endsAt;
         Coordinators = [.. coordinators];
-        ParticipantsCount = participantsCount;
     }
 
     /// <summary>A situação decorre das datas; não é guardada, para nunca ficar desatualizada.</summary>

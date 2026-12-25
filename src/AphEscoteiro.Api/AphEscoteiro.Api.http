@@ -25,3 +25,11 @@ Authorization: Bearer {{accessToken}}
 ### Convites pendentes
 GET {{host}}/api/me/invitations
 Authorization: Bearer {{accessToken}}
+
+### Busca de jovens
+GET {{host}}/api/participants?query=lucas
+Authorization: Bearer {{accessToken}}
+
+### Ficha médica
+GET {{host}}/api/participants/1234567/medical-record
+Authorization: Bearer {{accessToken}}

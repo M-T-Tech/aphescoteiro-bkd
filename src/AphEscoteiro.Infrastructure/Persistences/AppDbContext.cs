@@ -13,6 +13,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<ActivityMembership> ActivityMemberships => Set<ActivityMembership>();
+    public DbSet<Participant> Participants => Set<Participant>();
+    public DbSet<ActivityEnrollment> ActivityEnrollments => Set<ActivityEnrollment>();
+    public DbSet<Occurrence> Occurrences => Set<Occurrence>();
+    public DbSet<AccessLog> AccessLogs => Set<AccessLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

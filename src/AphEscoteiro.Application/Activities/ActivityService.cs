@@ -11,6 +11,9 @@ public class ActivityService(IActivityRepository activities, IUnitOfWork unitOfW
 
     private static readonly string[] TeamPermissions = ["participants.read", "medical_record.read", "occurrences.write"];
 
+    /// <summary>Depois da atividade a ficha médica fecha; o registro de um atendimento atrasado continua possível.</summary>
+    private static readonly string[] FinishedPermissions = ["participants.read", "occurrences.write"];
+
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
     public async Task<IReadOnlyList<ActivityResponse>> ListAsync(Guid userId, ActivityScope scope, CancellationToken ct)
@@ -86,13 +89,14 @@ public class ActivityService(IActivityRepository activities, IUnitOfWork unitOfW
 
     private static ActivityResponse ToResponse(ActivityView view, DateTime now)
     {
-        var (activity, teamCount, membership) = view;
+        var (activity, teamCount, participantsCount, membership) = view;
         return new ActivityResponse(
             activity.Id, activity.Name, activity.Description, activity.Location, activity.StartsAt, activity.EndsAt,
-            Activity.StatusAt(activity.StartsAt, activity.EndsAt, now), activity.Coordinators, teamCount, activity.ParticipantsCount,
+            Activity.StatusAt(activity.StartsAt, activity.EndsAt, now), activity.Coordinators, teamCount, participantsCount,
             membership is null ? null : new MembershipResponse(
                 membership.Status, membership.Role,
-                membership.Status == MembershipStatus.Approved ? TeamPermissions : [],
+                membership.Status != MembershipStatus.Approved ? []
+                    : activity.IsFinished(now) ? FinishedPermissions : TeamPermissions,
                 membership.Status == MembershipStatus.Invited ? membership.Id : null));
     }
 }

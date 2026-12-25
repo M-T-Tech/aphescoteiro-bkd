@@ -42,5 +42,6 @@ public class ActivityRepository(AppDbContext db) : IActivityRepository
         query.AsNoTracking().Select(a => new ActivityView(
             a,
             db.ActivityMemberships.Count(m => m.ActivityId == a.Id && m.Status == MembershipStatus.Approved),
+            db.ActivityEnrollments.Count(e => e.ActivityId == a.Id),
             db.ActivityMemberships.FirstOrDefault(m => m.ActivityId == a.Id && m.UserId == userId)));
 }
