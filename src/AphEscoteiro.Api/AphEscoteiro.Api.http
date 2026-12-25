@@ -1,6 +1,27 @@
-@AphEscoteiro.Api_HostAddress = http://localhost:5107
+@host = https://localhost:7236
+@accessToken = cole-aqui
+@refreshToken = cole-aqui
 
-GET {{AphEscoteiro.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login (use os dados de Seed em appsettings.Development.json)
+POST {{host}}/api/auth/login
+Content-Type: application/json
 
-###
+{ "email": "ana.ribeiro@aph.org.br", "password": "" }
+
+### Perfil
+GET {{host}}/api/me
+Authorization: Bearer {{accessToken}}
+
+### Renovar sessão
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+### Atividades (scope: mine ou available)
+GET {{host}}/api/activities?scope=mine
+Authorization: Bearer {{accessToken}}
+
+### Convites pendentes
+GET {{host}}/api/me/invitations
+Authorization: Bearer {{accessToken}}

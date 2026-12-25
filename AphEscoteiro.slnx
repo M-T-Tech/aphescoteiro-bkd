@@ -5,4 +5,7 @@
     <Project Path="src/AphEscoteiro.Domain/AphEscoteiro.Domain.csproj" />
     <Project Path="src/AphEscoteiro.Infrastructure/AphEscoteiro.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AphEscoteiro.Api.Tests/AphEscoteiro.Api.Tests.csproj" />
+  </Folder>
 </Solution>

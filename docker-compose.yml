@@ -1,0 +1,15 @@
+# Banco local de desenvolvimento (acessível só nesta máquina).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: aphescoteiro
+      POSTGRES_USER: aph
+      POSTGRES_PASSWORD: aph-local-dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:
